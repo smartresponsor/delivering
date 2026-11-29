@@ -27,9 +27,15 @@ final class DeliveryBundleTest extends TestCase
 
         $doctrine = $builder->getExtensionConfig('doctrine');
         self::assertCount(1, $doctrine);
-        self::assertSame('attribute', $doctrine[0]['orm']['mappings']['Delivering']['type']);
-        self::assertFalse($doctrine[0]['orm']['mappings']['Delivering']['is_bundle']);
-        self::assertSame('App\\Delivering\\Entity', $doctrine[0]['orm']['mappings']['Delivering']['prefix']);
+        $orm = $doctrine[0]['orm'];
+        self::assertArrayNotHasKey('mappings', $orm);
+        self::assertSame(['postgres'], array_keys($orm['entity_managers']));
+        $mapping = $orm['entity_managers']['postgres']['mappings']['Delivering'];
+        self::assertSame('attribute', $mapping['type']);
+        self::assertFalse($mapping['is_bundle']);
+        self::assertSame('App\\Delivering\\Entity', $mapping['prefix']);
+        self::assertSame('Delivering', $mapping['alias']);
+        self::assertSame(dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'src/Entity', $mapping['dir']);
 
         $framework = $builder->getExtensionConfig('framework');
         self::assertCount(1, $framework);
